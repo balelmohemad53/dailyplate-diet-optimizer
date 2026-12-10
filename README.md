@@ -5,8 +5,8 @@
 
 | Field | Value |
 | --- | --- |
-| Student | TODO: Belal Mohemad Mohemad |
-| Student ID | TODO: 8241622 |
+| Student | Belal Mohemad Mohemad |
+| Student ID | 8241622 |
  
 
 An academic Operations Research project that finds the lowest-cost daily combination of Egyptian foods satisfying user-specified nutritional and budget constraints using Linear Programming (Google OR-Tools GLOP), a FastAPI backend, and a bilingual Arabic (RTL) / English (LTR) React + TypeScript + Vite frontend.
@@ -59,19 +59,25 @@ Let `F` be the set of foods used in a request, either all 128 or the subset name
 - The dataset is loaded once at FastAPI startup with `utf-8-sig`, and the values in `egypt_foods_solver.csv` are already per 100 g edible portion, so the model does no unit conversion of its own.
 - GLOP is a linear solver, not an integer one, so it returns the exact optimum of the continuous problem: quantities come back fractional (0.5 units is 50 g) and the cost it reports is a lower bound on any version of the same request that is restricted to whole portions.
 
+ 
 ## 4. Data
 
-`data/egypt_foods_solver.csv` holds 128 Egyptian foods, one row per food, encoded UTF-8 with BOM and read with `utf-8-sig`. The columns are `food_id`, `food_name_ar`, `cost_egp_per_100g`, `calories_kcal_per_100g`, `protein_g_per_100g`, `carbs_g_per_100g` and `fat_g_per_100g`.
+`data/egypt_foods_solver.csv` holds 128 foods, one row per food, encoded UTF-8 with BOM and read with `utf-8-sig`. Its columns are `food_id`, `food_name_ar`, `cost_egp_per_100g`, `calories_kcal_per_100g`, `protein_g_per_100g`, `carbs_g_per_100g` and `fat_g_per_100g`. The workbook it is derived from, `DailyPlate_Solver_Ready.csv` in the repo root, keeps the audit columns behind those values: `Category`, `Food_State`, `Edible_Portion`, `Price_Date`, `Price_Location`, `Price_Source_URL`, `Nutrition_Source_URL`, `Fiber_g_per_100g_Edible`, `Notes` and `QA_Flags`.
 
-All values are per 100 g of edible portion: cost in EGP, energy in kcal, macronutrients in grams. Inedible parts (bones, peels, seeds) are excluded from that 100 g, and quantities in a plan are edible weight, so the weight in a result is the weight of food actually eaten, not the weight bought. The per-food figures printed for a plan are the contribution of the quantity chosen, not the per-100 g value from the file.
+**Prices.** 124 of the 129 price observations are dated 2026-12-07; four are dated 2026-10-15 and one 2026-10-01, and the file flags those rows as older than the rest.
 
-Provenance of the file, to be completed before submission:
+| Price source | Foods |
+| --- | --- |
+| IDSC price observatory, national average (app.prices.idsc.gov.eg) | 76 |
+| Carrefour Egypt online, Greater Cairo retail | 48 |
+| WFP / CAPMAS national average (data.humdata.org) | 4 |
+| FAO FPMA, urban CAPMAS average | 1 |
 
-- TODO: the source of the nutrition values (food composition table, database or product labels, with the edition or URL).
-- TODO: the source of the prices (market survey, shop or online store) and the date they were collected.
-- TODO: how the file is refreshed (which script or manual steps, and when it was last refreshed).
+**Nutrition.** 111 foods take their values from the FAO food composition tables for the Near East and 18 from USDA FoodData Central, and every row keeps its source URL.
 
-One open point in the data: each row records values per 100 g of the food but does not say whether that 100 g is the food raw or cooked. For staples the difference is large, rice being the clearest case, so a plan that mixes a raw staple with a cooked dish can misstate the amount to buy. Until the file records the basis per row, the figures are best read as "per 100 g of the food as the row describes it".
+**Units and basis.** All values are per 100 g of edible portion, so inedible parts are excluded and the weight in a plan is the weight actually eaten. Each row records its own `Food_State` (raw, raw_dry, cheese, baked, liquid oil and others), so the raw-versus-cooked basis is recorded per food rather than assumed; the staples are recorded raw or raw_dry.
+
+**Known limits, from the file's own `QA_Flags`.** Black sugarcane molasses (EGY_148) has no fat value and is excluded from the solver input, which is why the model runs on 128 foods. Ten rows have no fiber value. Five use a nutrition reference for a similar rather than an exact retail product and are marked as documented proxies. Five use a liquid density assumption to put a price on a per-100 g basis. Four carry a price older than the rest of the file. A macro check (4 x protein + 4 x carbohydrate + 9 x fat against the recorded calories) stays within 10 percent for 96 of the 128 foods; 30 of the 32 that fall outside are fruit and vegetables, where the recorded energy includes fiber and the three-macro sum does not, so the gap is expected rather than an error.
 
 ## 5. Backend Setup
 
