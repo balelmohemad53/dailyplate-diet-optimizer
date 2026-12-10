@@ -154,15 +154,15 @@ When the constraints cannot be satisfied, `status` is `INFEASIBLE` (or `UNBOUNDE
 
 The three images below are crops of the running application in Arabic (RTL) mode, from the run reported in Section 10: 1,500-2,000 kcal, protein at least 60 g, fat at most 70 g, carbs at most 250 g, budget 300 EGP.
 
-![Landing page](docs/screenshots/01-landing.png)
+![Landing page](docs/screenshots/landing.jpeg)
 
 *The landing page: the hero line and its single call to action, the language switch in the top left, and the tops of the two working panels (daily goals and food selector) below.*
 
-![Daily goals and food selector](docs/screenshots/02-goals-and-food-selector.png)
+![Daily goals and food selector](docs/screenshots/goals-and-food-selector.jpeg)
 
 *Step 01, the daily goals form, beside step 02, the food selector: calories 1,500-2,000, protein at least 60 g, fat at most 70 g, and the searchable list of Egyptian foods with each food's price per 100 g, energy and protein.*
 
-![Optimal result](docs/screenshots/03-optimal-result.png)
+![Optimal result](docs/screenshots/optimal-result.jpeg)
 
 *Step 03, the result for those limits: status OPTIMAL, protein 77.2 g against the 60 g minimum, 1,742 kcal inside the 1,500-2,000 range, and a total cost of 142.43 EGP against the 300 EGP budget.*
 
